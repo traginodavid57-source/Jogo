@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>INVASÃO ESTELAR - Placar Inteligente</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 100%);
+            color: #fff;
+            font-family: 'Segoe UI', 'Courier New', monospace;
+            overflow: hidden;
+            touch-action: none;
+        }
+        
+        canvas {
+            display: block;
+            cursor: none;
+        }
+        
+        #paineis {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            font-size: 16px;
+            font-weight: 600;
+            z-index: 10;
+            pointer-events: none;
+            background: rgba(10, 20, 40, 0.85);
+            backdrop-filter: blur(10px);
+            padding: 18px 25px;
+            border: 1px solid rgba(0, 210, 255, 0.3);
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+        }
+        
+        .info-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+            gap: 10px;
+        }
+        
+        .info-icon {
+            width: 20px;
+            text-align: center;
+        }
+        
+        .info-label {
+            color: #8899aa;
+            min-width: 70px;
+        }
+        
+        .info-value {
+            color: #fff;
+            font-weight: bold;
+        }
+        
+        #recorde { color: #ffd700; text-shadow: 0 0 10px rgba(255, 215, 0, 0.5); }
+        #vidas { color: #ff6b6b; font-size: 18px; letter-spacing: 2px; }
+        #statusEscudo { 
+            color: #00d2ff; 
+            margin-top: 10px; 
+            padding-top: 10px; 
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 4px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 2px;
+            margin-top: 5px;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #00d2ff, #00ff88);
+            border-radius: 2px;
+            transition: width 0.3s ease;
+        }
+        
+        #telaMensagem {
+            display: none;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            background: rgba(10, 20, 40, 0.95);
+            backdrop-filter: blur(15px);
+            padding: 35px;
+            border: 1px solid rgba(0, 210, 255, 0.4);
+            border-radius: 20px;
+            z-index: 20;
+            width: 90%;
+            max-width: 400px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+            animation: slideIn 0.3s ease;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translate(-50%, -40%);
+            }
+            to {
+                opacity: 1;
+                transform: translate(-50%, -50%);
+            }
+        }
+        
+        #tituloMensagem {
+            font-size: 32px;
+            margin-bottom: 15px;
+            background: linear-gradient(135deg, #00d2ff, #00ff88);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        input[type="text"] {
+            padding: 12px 15px;
+            font-size: 16px;
+            border: 2px solid rgba(0, 210, 255, 0.3);
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            color: #fff;
+            margin-bottom: 20px;
+            width: 100%;
+            text-align: center;
+            outline: none;
+            transition: all 0.3s;
+        }
+        
+        input[type="text"]:focus {
+            border-color: #00d2ff;
+            box-shadow: 0 0 15px rgba(0, 210, 255, 0.3);
+        }
+        
+        input[type="text"]::placeholder {
+            color: rgba(255, 255, 255, 0.4);
+        }
+        
+        .btn {
+            padding: 12px 25px;
+            font-size: 16px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            width: 100%;
+            margin-bottom: 10px;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #00d2ff, #00ff88);
+            color: #0a0a2e;
+            box-shadow: 0 4px 15px rgba(0, 210, 255, 0.3);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 210, 255, 0.4);
+        }
+        
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+        
+        #tabelaLideres {
+            text-align: left;
+            margin: 20px 0;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 20px;
+            border-radius: 12px;
+        }
+        
+        #tabelaLideres h3 {
+            margin: 0 0 15px 0;
+            color: #ffd700;
+            text-align: center;
+            font-size: 20px;
+        }
+        
+        #listaLideres {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        #listaLideres li {
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            justify-content: space-between;
+            font-size: 16px;
+        }
+        
+        #listaLideres li:last-child {
+            border-bottom: none;
+        }
+        
+        .leader-name {
+            color: #8899aa;
+        }
+        
+        .leader-score {
+            color: #00d2ff;
+            font-weight: bold;
+        }
+        
+        #statusPartida {
+            margin-bottom: 20px;
+            font-size: 18px;
+            color: #8899aa;
+        }
+        
+        .glow-text {
+            text-shadow: 0 0 20px rgba(0, 210, 255, 0.5);
+        }
+    </style>
+</head>
+<body>
+
+    <div id="paineis">
+        <div class="info-row">
+            <span class="info-icon">🏆</span>
+            <span class="info-label">Recorde</span>
+            <span class="info-value" id="recorde">0</span>
+        </div>
+        <div class="info-row">
+            <span class="info-icon">⭐</span>
+            <span class="info-label">Pontos</span>
+            <span class="info-value" id="pontuacao">0</span>
+        </div>
+        <div class="info-row">
+            <span class="info-icon">📊</span>
+            <span class="info-label">Nível</span>
+            <span class="info-value" id="nivel">1</span>
+        </div>
+        <div class="info-row">
+            <span class="info-icon">❤️</span>
+            <span class="info-label">Vidas</span>
+            <span class="info-value" id="vidas">❤️❤️❤️</span>
+        </div>
+        <div id="statusEscudo">
+            <div class="info-row">
+                <span class="info-icon">🛡️</span>
+                <span class="info-label">Escudo</span>
+                <span class="info-value" id="tempoEscudo">0s</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="barraEscudo" style="width: 100%"></div>
+            </div>
+        </div>
+    </div>
+    
+    <div id="telaMensagem">
+        <h1 id="tituloMensagem">Fim de Jogo!</h1>
+        <p id="statusPartida"></p>
+        
+        <div id="formRecorde">
+            <p style="margin-bottom: 15px; color: #8899aa;">Salve sua pontuação no placar:</p>
+            <input type="text" id="nomeJogador" placeholder="Seu nome" maxlength="15">
+            <button class="btn btn-primary" onclick="salvarPlacar()">Salvar no Placar</button>
+            <button class="btn btn-secondary" onclick="reiniciarJogo()">Continuar sem salvar</button>
+        </div>
+
+        <div id="areaPlacar" style="display: none;">
+            <div id="tabelaLideres">
+                <h3>🏅 Top 5 Pilotos 🏅</h3>
+                <ul id="listaLideres"></ul>
+            </div>
+            <button class="btn btn-primary" onclick="reiniciarJogo()">Jogar Novamente</button>
+        </div>
+    </div>
+
+    <canvas id="gameCanvas"></canvas>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        const painelPontos = document.getElementById('pontuacao');
+        const painelNivel = document.getElementById('nivel');
+        const painelRecorde = document.getElementById('recorde');
+        const painelVidas = document.getElementById('vidas');
+        const statusEscudo = document.getElementById('statusEscudo');
+        const painelTempoEscudo = document.getElementById('tempoEscudo');
+        const barraEscudo = document.getElementById('barraEscudo');
+        const telaMensagem = document.getElementById('telaMensagem');
+        const tituloMensagem = document.getElementById('tituloMensagem');
+        const txtStatusPartida = document.getElementById('statusPartida');
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        let leaderboard = JSON.parse(localStorage.getItem('leaderboardInvasao')) || [];
+        painelRecorde.innerText = leaderboard.length > 0 ? leaderboard[0].pontos : 0;
+
+        let pontuacao = 0;
+        let nivel = 1;
+        let vidas = 3;
+        let jogoRodando = true;
+        let contadorFrames = 0;
+        let escudoAtivo = false;
+        let framesEscudo = 0;
+        let maxFramesEscudo = 600;
+        
+        let estrelasFundo = [];
+        let tiros = [];
+        let meteoros = [];
+        let powerups = [];
+        let particulas = [];
+
+        let velocidadeInimigoBase = 2.5;
+        let intervaloTiro = 18;
+        let chanceSpawnInimigo = 0.02;
+
+        let jogador = {
+            x: canvas.width / 2 - 20,
+            y: canvas.height - 90,
+            largura: 40,
+            altura: 45
+        };
+
+        // Inicializar estrelas de fundo
+        for (let i = 0; i < 150; i++) {
+            estrelasFundo.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                tamanho: Math.random() * 2.5 + 0.5,
+                velocidade: Math.random() * 3 + 1,
+                brilho: Math.random() * 0.5 + 0.5
+            });
+        }
+
+        // Classe para partículas
+        class Particula {
+            constructor(x, y, cor) {
+                this.x = x;
+                this.y = y;
+                this.vx = (Math.random() - 0.5) * 8;
+                this.vy = (Math.random() - 0.5) * 8;
+                this.tamanho = Math.random() * 4 + 2;
+                this.cor = cor;
+                this.vida = 1;
+                this.decay = 0.02;
+            }
+            
+            atualizar() {
+                this.x += this.vx;
+                this.y += this.vy;
+                this.vy += 0.1;
+                this.vida -= this.decay;
+                this.tamanho *= 0.98;
+            }
+            
+            desenhar() {
+                ctx.globalAlpha = this.vida;
+                ctx.fillStyle = this.cor;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.tamanho, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.globalAlpha = 1;
+            }
+        }
+
+        function desenharNave(x, y, largura, altura) {
+            // Efeito de brilho
+            ctx.shadowColor = '#00d2ff';
+            ctx.shadowBlur = 20;
+            
+            // Corpo principal
+            const gradient = ctx.createLinearGradient(x, y, x + largura, y + altura);
+            gradient.addColorStop(0, '#00d2ff');
+            gradient.addColorStop(1, '#0088cc');
+            ctx.fillStyle = gradient;
+            
+            ctx.beginPath();
+            ctx.moveTo(x + largura / 2, y);
+            ctx.lineTo(x, y + altura);
+            ctx.lineTo(x + largura, y + altura);
+            ctx.closePath();
+            ctx.fill();
+            
+            // Propulsores
+            ctx.shadowBlur = 30;
+            ctx.fillStyle = '#ff6600';
+            ctx.fillRect(x - 5, y + altura - 15, 10, 10);
+            ctx.fillRect(x + largura - 5, y + altura - 15, 10, 10);
+            
+            // Cabine
+            ctx.shadowBlur = 15;
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(x + largura / 2, y + altura / 2 + 5, 6, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Efeito de motor
+            if (contadorFrames % 4 < 2) {
+                ctx.fillStyle = '#ffaa00';
+                ctx.beginPath();
+                ctx.moveTo(x + largura / 2 - 4, y + altura + 5);
+                ctx.lineTo(x + largura / 2, y + altura + 20);
+                ctx.lineTo(x + largura / 2 + 4, y + altura + 5);
+                ctx.fill();
+            }
+            
+            ctx.shadowBlur = 0;
+            ctx.shadowColor = 'transparent';
+        }
+
+        canvas.addEventListener('touchmove', (e) => {
+            if (!jogoRodando) return;
+            e.preventDefault();
+            jogador.x = e.touches[0].clientX - jogador.largura / 2;
+            manterNaveNaTela();
+        });
+
+        canvas.addEventListener('mousemove', (e) => {
+            if (!jogoRodando) return;
+            jogador.x = e.clientX - jogador.largura / 2;
+            manterNaveNaTela();
+        });
+
+        function manterNaveNaTela() {
+            if (jogador.x < 0) jogador.x = 0;
+            if (jogador.x + jogador.largura > canvas.width) jogador.x = canvas.width - jogador.largura;
+        }
+
+        function criarExplosao(x, y, cor) {
+            for (let i = 0; i < 15; i++) {
+                particulas.push(new Particula(x, y, cor));
+            }
+        }
+
+        function criarMeteoro() {
+            let tamanho = Math.random() * 35 + 20;
+            meteoros.push({
+                x: Math.random() * (canvas.width - tamanho),
+                y: -tamanho,
+                largura: tamanho,
+                altura: tamanho,
+                velocidadeY: velocidadeInimigoBase + (nivel * 0.5),
+                velocidadeX: (Math.random() - 0.5) * 0.8,
+                cor: `hsl(${Math.random() * 20 + 340}, 70%, 50%)`,
+                rotacao: Math.random() * Math.PI * 2,
+                velocidadeRotacao: (Math.random() - 0.5) * 0.05
+            });
+        }
+
+        function criarPowerup() {
+            let tipos = [
+                { id: 'vida', simbolo: '❤️', cor: '#ff3366', nome: 'Vida' },
+                { id: 'escudo', simbolo: '🛡️', cor: '#00d2ff', nome: 'Escudo' },
+                { id: 'estrela', simbolo: '⭐', cor: '#ffd700', nome: 'Bônus' }
+            ];
+            let sorteio = tipos[Math.floor(Math.random() * tipos.length)];
+            powerups.push({
+                x: Math.random() * (canvas.width - 40),
+                y: -40,
+                largura: 35,
+                altura: 35,
+                velocidadeY: 2.5 + (nivel * 0.2),
+                tipo: sorteio.id,
+                simbolo: sorteio.simbolo,
+                cor: sorteio.cor,
+                nome: sorteio.nome,
+                angulo: 0,
+                pulso: 0
+            });
+        }
+
+        function atirar() {
+            tiros.push({
+                x: jogador.x + jogador.largura / 2 - 3,
+                y: jogador.y,
+                largura: 6,
+                altura: 18,
+                velocidade: 12,
+                cor: escudoAtivo ? '#00d2ff' : '#ffd700'
+            });
+        }
+
+        function detectarColisao(r1, r2) {
+            return r1.x < r2.x + r2.largura && r1.x + r1.largura > r2.x &&
+                   r1.y < r2.y + r2.altura && r1.y + r1.altura > r2.y;
+        }
+
+        function atualizarVidasUI() {
+            let coracoes = '';
+            for(let i = 0; i < vidas; i++) coracoes += '❤️';
+            for(let i = vidas; i < 3; i++) coracoes += '🖤';
+            painelVidas.innerText = coracoes;
+        }
+
+        function atualizarDificuldade() {
+            let novoNivel = Math.floor(pontuacao / 100) + 1;
+            if (novoNivel > nivel) {
+                nivel = novoNivel;
+                painelNivel.innerText = nivel;
+                velocidadeInimigoBase += 0.3;
+                intervaloTiro = Math.max(7, intervaloTiro - 1);
+                chanceSpawnInimigo += 0.006;
+                
+                // Efeito visual de level up
+                criarExplosao(canvas.width / 2, canvas.height / 2, '#00ff88');
+            }
+        }
+
+        function adicionarPontos(quantidade) {
+            pontuacao += quantidade;
+            painelPontos.innerText = pontuacao;
+            atualizarDificuldade();
+            if (pontuacao >= 1500 && jogoRodando) finalizarPartida(true);
+        }
+
+        function desenharPowerups() {
+            for (let i = powerups.length - 1; i >= 0; i--) {
+                let p = powerups[i];
+                p.y += p.velocidadeY;
+                p.angulo += 0.05;
+                p.pulso = Math.sin(contadorFrames * 0.1) * 5;
+                
+                // Efeito de brilho
+                ctx.shadowColor = p.cor;
+                ctx.shadowBlur = 20 + p.pulso;
+                
+                // Círculo de fundo pulsante
+                ctx.beginPath();
+                ctx.arc(p.x + p.largura / 2, p.y + p.altura / 2, p.largura / 2 + p.pulso, 0, Math.PI * 2);
+                ctx.fillStyle = p.cor + '20';
+                ctx.fill();
+                
+                // Ícone com rotação
+                ctx.save();
+                ctx.translate(p.x + p.largura / 2, p.y + p.altura / 2);
+                ctx.rotate(p.angulo);
+                ctx.font = `${28 + p.pulso}px "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(p.simbolo, 0, 0);
+                ctx.restore();
+                
+                // Texto do tipo
+                ctx.shadowBlur = 10;
+                ctx.font = 'bold 12px "Segoe UI", sans-serif';
+                ctx.fillStyle = '#fff';
+                ctx.textAlign = 'center';
+                ctx.fillText(p.nome, p.x + p.largura / 2, p.y - 5);
+                
+                ctx.shadowBlur = 0;
+                ctx.shadowColor = 'transparent';
+
+                if (detectarColisao(jogador, p)) {
+                    if (p.tipo === 'vida') { 
+                        vidas = Math.min(vidas + 1, 5); 
+                        atualizarVidasUI();
+                        criarExplosao(p.x + p.largura/2, p.y + p.altura/2, '#ff3366');
+                    } else if (p.tipo === 'escudo') { 
+                        escudoAtivo = true; 
+                        framesEscudo = maxFramesEscudo; 
+                        statusEscudo.style.display = 'block';
+                        criarExplosao(p.x + p.largura/2, p.y + p.altura/2, '#00d2ff');
+                    } else if (p.tipo === 'estrela') { 
+                        adicionarPontos(75);
+                        criarExplosao(p.x + p.largura/2, p.y + p.altura/2, '#ffd700');
+                    }
+                    powerups.splice(i, 1);
+                } else if (p.y > canvas.height) {
+                    powerups.splice(i, 1);
+                }
+            }
+        }
+
+        function desenharMeteoros() {
+            for (let i = meteoros.length - 1; i >= 0; i--) {
+                let m = meteoros[i];
+                m.y += m.velocidadeY;
+                m.x += m.velocidadeX;
+                m.rotacao += m.velocidadeRotacao;
+                
+                ctx.save();
+                ctx.translate(m.x + m.largura / 2, m.y + m.altura / 2);
+                ctx.rotate(m.rotacao);
+                
+                // Efeito de brilho no meteoro
+                ctx.shadowColor = '#ff4444';
+                ctx.shadowBlur = 15;
+                
+                // Textura do meteoro
+                const gradient = ctx.createRadialGradient(-5, -5, 0, 0, 0, m.largura/2);
+                gradient.addColorStop(0, '#ff6644');
+                gradient.addColorStop(1, '#992222');
+                ctx.fillStyle = gradient;
+                
+                ctx.fillRect(-m.largura / 2, -m.altura / 2, m.largura, m.altura);
+                
+                // Crateras
+                ctx.fillStyle = '#662222';
+                ctx.beginPath();
+                ctx.arc(-5, -5, 3, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(8, 5, 4, 0, Math.PI * 2);
+                ctx.fill();
+                
+                ctx.restore();
+
+                if (detectarColisao(jogador, m)) {
+                    criarExplosao(m.x + m.largura/2, m.y + m.altura/2, '#ff4444');
+                    meteoros.splice(i, 1);
+                    if (!escudoAtivo) {
+                        vidas--;
+                        atualizarVidasUI();
+                        if (vidas <= 0) finalizarPartida(false);
+                    }
+                } else if (m.y > canvas.height) {
+                    meteoros.splice(i, 1);
+                }
+            }
+        }
+
+        function desenharTiros() {
+            for (let i = tiros.length - 1; i >= 0; i--) {
+                let t = tiros[i];
+                t.y -= t.velocidade;
+                
+                ctx.shadowColor = t.cor;
+                ctx.shadowBlur = 15;
+                
+                const gradient = ctx.createLinearGradient(t.x, t.y, t.x + t.largura, t.y + t.altura);
+                gradient.addColorStop(0, t.cor);
+                gradient.addColorStop(1, '#ffffff');
+                ctx.fillStyle = gradient;
+                
+                ctx.fillRect(t.x, t.y, t.largura, t.altura);
+                
+                if (t.y < 0) tiros.splice(i, 1);
+            }
+            ctx.shadowBlur = 0;
+        }
+
+        function desenharCena() {
+            // Fundo com gradiente
+            const bgGradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+            bgGradient.addColorStop(0, '#0a0a1a');
+            bgGradient.addColorStop(1, '#1a1a3a');
+            ctx.fillStyle = bgGradient;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Estrelas com efeito de brilho
+            for (let e of estrelasFundo) {
+                ctx.fillStyle = `rgba(255, 255, 255, ${e.brilho})`;
+                ctx.shadowColor = '#fff';
+                ctx.shadowBlur = e.tamanho * 3;
+                ctx.beginPath();
+                ctx.arc(e.x, e.y, e.tamanho, 0, Math.PI * 2);
+                ctx.fill();
+                e.y += e.velocidade + (nivel * 0.15);
+                e.brilho = 0.5 + Math.sin(contadorFrames * 0.05 + e.x) * 0.3;
+                if (e.y > canvas.height) { 
+                    e.y = 0; 
+                    e.x = Math.random() * canvas.width; 
+                }
+            }
+            ctx.shadowBlur = 0;
+
+            // Escudo com efeito hexagonal
+            if (escudoAtivo) {
+                ctx.save();
+                ctx.translate(jogador.x + jogador.largura / 2, jogador.y + jogador.altura / 2);
+                
+                // Hexágono rotativo
+                ctx.rotate(contadorFrames * 0.02);
+                ctx.strokeStyle = '#00d2ff';
+                ctx.lineWidth = 3;
+                ctx.shadowColor = '#00d2ff';
+                ctx.shadowBlur = 30;
+                
+                ctx.beginPath();
+                for (let i = 0; i < 6; i++) {
+                    let angulo = (i * 60) * Math.PI / 180;
+                    let x = Math.cos(angulo) * 40;
+                    let y = Math.sin(angulo) * 40;
+                    if (i === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                }
+                ctx.closePath();
+                ctx.stroke();
+                
+                // Círculo interno
+                ctx.beginPath();
+                ctx.arc(0, 0, 35, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(0, 210, 255, 0.1)';
+                ctx.fill();
+                ctx.strokeStyle = 'rgba(0, 210, 255, 0.5)';
+                ctx.stroke();
+                
+                ctx.restore();
+            }
+            
+            desenharNave(jogador.x, jogador.y, jogador.largura, jogador.altura);
+            desenharTiros();
+            desenharPowerups();
+            desenharMeteoros();
+
+            // Partículas
+            for (let i = particulas.length - 1; i >= 0; i--) {
+                particulas[i].atualizar();
+                particulas[i].desenhar();
+                if (particulas[i].vida <= 0) {
+                    particulas.splice(i, 1);
+                }
+            }
+
+            // Colisão tiros vs meteoros
+            for (let i = meteoros.length - 1; i >= 0; i--) {
+                for (let j = tiros.length - 1; j >= 0; j--) {
+                    if (meteoros[i] && tiros[j] && detectarColisao(meteoros[i], tiros[j])) {
+                        criarExplosao(meteoros[i].x + meteoros[i].largura/2, 
+                                    meteoros[i].y + meteoros[i].altura/2, '#ffaa00');
+                        meteoros.splice(i, 1);
+                        tiros.splice(j, 1);
+                        adicionarPontos(10);
+                        break;
+                    }
+                }
+            }
+
+            if (escudoAtivo) {
+                framesEscudo--;
+                let tempoRestante = Math.ceil(framesEscudo / 60);
+                painelTempoEscudo.innerText = tempoRestante + "s";
+                let porcentagem = (framesEscudo / maxFramesEscudo) * 100;
+                barraEscudo.style.width = porcentagem + "%";
+                
+                if (framesEscudo <= 0) { 
+                    escudoAtivo = false; 
+                    statusEscudo.style.display = 'none';
+                    criarExplosao(jogador.x + jogador.largura/2, jogador.y + jogador.altura/2, '#00d2ff');
+                }
+            }
+
+            contadorFrames++;
+            
+            if (contadorFrames % 60 === 0) {
+                adicionarPontos(1);
+            }
+
+            if (contadorFrames % intervaloTiro === 0) atirar();
+            if (Math.random() < chanceSpawnInimigo + (nivel * 0.003)) criarMeteoro();
+            if (Math.random() < 0.004) criarPowerup();
+        }
+
+        function gameLoop() {
+            if (!jogoRodando) return;
+            desenharCena();
+            requestAnimationFrame(gameLoop);
+        }
+
+        function finalizarPartida(vitoria) {
+            jogoRodando = false;
+            telaMensagem.style.display = 'block';
+            document.getElementById('formRecorde').style.display = 'block';
+            document.getElementById('areaPlacar').style.display = 'none';
+            document.getElementById('nomeJogador').value = ''; 
+            
+            tituloMensagem.innerText = vitoria ? "🏆 VITÓRIA! 🏆" : "💀 FIM DE JOGO 💀";
+            txtStatusPartida.innerHTML = `Pontuação final: <strong style="color: #00d2ff; font-size: 24px;">${pontuacao}</strong>`;
+        }
+
+        function salvarPlacar() {
+            let nomeInput = document.getElementById('nomeJogador').value.trim();
+            if (nomeInput === "") nomeInput = "Piloto Anônimo";
+
+            let jogadorExistente = leaderboard.find(jogador => jogador.nome === nomeInput);
+
+            if (jogadorExistente) {
+                if (pontuacao > jogadorExistente.pontos) {
+                    jogadorExistente.pontos = pontuacao;
+                }
+            } else {
+                leaderboard.push({ nome: nomeInput, pontos: pontuacao });
+            }
+            
+            leaderboard.sort((a, b) => b.pontos - a.pontos);
+            leaderboard = leaderboard.slice(0, 5);
+
+            localStorage.setItem('leaderboardInvasao', JSON.stringify(leaderboard));
+            
+            painelRecorde.innerText = leaderboard.length > 0 ? leaderboard[0].pontos : 0;
+
+            exibirPlacar();
+        }
+
+        function exibirPlacar() {
+            let listaHTML = '';
+            leaderboard.forEach((jogador, index) => {
+                let medalha = '';
+                if (index === 0) medalha = '🥇';
+                else if (index === 1) medalha = '🥈';
+                else if (index === 2) medalha = '🥉';
+                
+                listaHTML += `<li>
+                    <span class="leader-name">${medalha} ${jogador.nome}</span>
+                    <span class="leader-score">${jogador.pontos} pts</span>
+                </li>`;
+            });
+            document.getElementById('listaLideres').innerHTML = listaHTML;
+
+            document.getElementById('formRecorde').style.display = 'none';
+            document.getElementById('areaPlacar').style.display = 'block';
+        }
+
+        function reiniciarJogo() {
+            pontuacao = 0; 
+            nivel = 1; 
+            vidas = 3; 
+            jogoRodando = true;
+            tiros = []; 
+            meteoros = []; 
+            powerups = []; 
+            particulas = [];
+            contadorFrames = 0;
+            escudoAtivo = false;
+            framesEscudo = 0;
+            statusEscudo.style.display = 'none';
+            
+            painelPontos.innerText = 0; 
+            painelNivel.innerText = 1;
+            atualizarVidasUI();
+            telaMensagem.style.display = 'none';
+            chanceSpawnInimigo = 0.02;
+            velocidadeInimigoBase = 2.5;
+            intervaloTiro = 18;
+            
+            jogador.x = canvas.width / 2 - 20;
+            
+            gameLoop();
+        }
+
+        canvas.addEventListener('touchstart', (e) => e.preventDefault());
+        canvas.addEventListener('touchmove', (e) => e.preventDefault());
+        
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            jogador.y = canvas.height - 90;
+            manterNaveNaTela();
+        });
+
+        gameLoop();
+    </script>
+</body>
+</html>
