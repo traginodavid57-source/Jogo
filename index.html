@@ -12,7 +12,7 @@
         body { background: radial-gradient(circle at 20% 30%, #0d1117, #03050a); color:#fff; font-family:'Segoe UI',monospace; overflow:hidden; touch-action:none; min-height:100vh; }
         canvas { display:block; cursor:none; position:fixed; top:0; left:0; width:100%; height:100%; }
         #telaInicio { position:absolute; top:0; left:0; width:100%; height:100%; background: radial-gradient(circle at 30% 40%, #0a1420, #020408); display:flex; flex-direction:column; align-items:center; justify-content:center; z-index:50; backdrop-filter:blur(8px); transition:opacity 0.5s; }
-        #telaInicio h1 { font-size:clamp(42px,12vw,72px); font-weight:900; margin-bottom:20px; text-transform:uppercase; letter-spacing:6px; background:linear-gradient(135deg,#a0e9ff,#00ffaa,#00d2ff); -webkit-background-clip:text; background-clip:text; color:transparent; text-shadow:0 0 40px #00d2ff; animation:pulseTitle 2.5s infinite; }
+        #telaInicio h1 { font-size:clamp(42px,12vw,72px); font-weight:900; margin-bottom:20px; text-transform:uppercase; letter-spacing:6px; background:linear-gradient(135deg,#a0e9ff,#00ffaa,#00d2ff); -webkit-background-clip:text; background-clip:text; color:transparent; text-shadow:0 0 40px #00d2ff; animation:pulseTitle 2.5s infinite; user-select:none; }
         @keyframes pulseTitle { 0%{filter:brightness(1);} 50%{filter:brightness(1.3); text-shadow:0 0 60px #00ffaa;} 100%{filter:brightness(1);} }
         #telaInicio p { font-size:20px; margin-bottom:40px; color:#b0c7db; text-align:center; max-width:80%; }
         .btn-inicio { padding:20px 60px; font-size:32px; font-weight:800; border:none; border-radius:60px; background:linear-gradient(145deg,#00c8ff,#0077be); color:white; text-transform:uppercase; letter-spacing:4px; cursor:pointer; box-shadow:0 12px 0 #003355,0 0 30px #00d2ff; transition:0.15s; border:1px solid #a0e0ff; }
@@ -33,9 +33,10 @@
         .pause-icon { display:flex; gap:6px; }
         .pause-icon span { display:block; width:6px; height:24px; background:#fff; border-radius:4px; box-shadow:0 0 12px #00d2ff; }
         .play-icon { width:0; height:0; border-left:16px solid #fff; border-top:10px solid transparent; border-bottom:10px solid transparent; filter:drop-shadow(0 0 12px #00d2ff); margin-left:3px; }
-        #pausaOverlay { position:absolute; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.3); backdrop-filter:blur(3px); z-index:20; display:none; pointer-events:none; align-items:center; justify-content:center; }
+        #pausaOverlay { position:absolute; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.3); backdrop-filter:blur(3px); z-index:20; display:none; pointer-events:none; align-items:center; justify-content:center; flex-direction:column; gap:20px; }
         #pausaOverlay span { font-size:48px; font-weight:900; color:rgba(255,255,255,0.8); text-shadow:0 0 40px #00d2ff; letter-spacing:16px; text-transform:uppercase; background:rgba(0,0,0,0.2); padding:16px 32px; border-radius:30px; backdrop-filter:blur(5px); border:1px solid rgba(255,255,255,0.2); }
-        #telaMensagem { display:none; position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); text-align:center; background:rgba(6,15,25,0.9); backdrop-filter:blur(20px); padding:30px 25px; border:1px solid rgba(0,210,255,0.5); border-radius:36px; z-index:30; width:90%; max-width:400px; box-shadow:0 30px 60px #00000080,0 0 30px #00d2ff33; animation:slideIn 0.3s; }
+        .menu-btn { padding:12px 24px; font-size:20px; background:rgba(0,0,0,0.5); border:1px solid #00d2ff; border-radius:30px; color:#fff; cursor:pointer; backdrop-filter:blur(5px); pointer-events:auto; }
+        #telaMensagem { display:none; position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); text-align:center; background:rgba(6,15,25,0.95); backdrop-filter:blur(20px); padding:30px 25px; border:1px solid rgba(0,210,255,0.5); border-radius:36px; z-index:30; width:90%; max-width:400px; box-shadow:0 30px 60px #00000080,0 0 30px #00d2ff33; animation:slideIn 0.3s; }
         @keyframes slideIn { from{opacity:0; transform:translate(-50%,-30%);} to{opacity:1; transform:translate(-50%,-50%);} }
         #tituloMensagem { font-size:36px; margin-bottom:15px; background:linear-gradient(135deg,#a0e9ff,#00ffaa,#00d2ff); -webkit-background-clip:text; background-clip:text; color:transparent; font-weight:900; text-shadow:0 0 30px #00d2ff; }
         #statusPartida { font-size:20px; margin-bottom:20px; color:#ccddee; }
@@ -58,23 +59,55 @@
         #paineis, #btnPause { opacity:0; transition:opacity 0.3s; pointer-events:none; }
         #paineis.visible, #btnPause.visible { opacity:1; pointer-events:auto; }
         #loadingPlacar { color:#9aaec2; font-size:14px; margin:8px 0; }
-        /* Estilo espacial extra */
         #pontuacao { color:#FFE484; text-shadow:0 0 8px #ffd700; }
         #nivel { color:#a0e9ff; text-shadow:0 0 8px #00d2ff; }
         #tempoEscudo { color:#00d2ff; text-shadow:0 0 8px #00d2ff; }
+        #btnConfig { position:absolute; top:12px; right:72px; width:50px; height:50px; background:rgba(8,18,28,0.7); backdrop-filter:blur(12px); border:1.5px solid rgba(255,255,255,0.2); border-radius:16px; color:white; cursor:pointer; z-index:15; display:flex; align-items:center; justify-content:center; box-shadow:0 8px 20px #00000040; opacity:1 !important; pointer-events:auto !important; }
+        .gear-icon { width:28px; height:28px; background:transparent; border:3px solid #fff; border-radius:50%; position:relative; box-shadow:0 0 10px #00d2ff; }
+        .gear-icon::before, .gear-icon::after { content:''; position:absolute; background:#fff; width:8px; height:8px; border-radius:2px; box-shadow:0 0 6px #00d2ff; }
+        .gear-icon::before { top:-6px; left:7px; }
+        .gear-icon::after { bottom:-6px; left:7px; }
+        .gear-icon span { position:absolute; width:8px; height:8px; background:#fff; border-radius:2px; box-shadow:0 0 6px #00d2ff; }
+        .gear-icon span:nth-child(1) { top:7px; left:-6px; }
+        .gear-icon span:nth-child(2) { top:7px; right:-6px; }
+        #menuConfig, #painelAdmin { display:none; position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); text-align:center; background:rgba(6,15,25,0.95); backdrop-filter:blur(20px); padding:30px 25px; border:1px solid rgba(0,210,255,0.5); border-radius:36px; z-index:40; width:90%; max-width:360px; box-shadow:0 30px 60px #00000080,0 0 30px #00d2ff33; }
+        #menuConfig h2, #painelAdmin h2 { font-size:28px; margin-bottom:20px; color:#00d2ff; }
+        .config-item { display:flex; justify-content:space-between; align-items:center; margin-bottom:15px; }
+        .config-item label { color:#ccddee; }
+        .config-item input[type="range"] { width:60%; }
+        .close-btn { margin-top:20px; }
+        .admin-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:15px 0; }
+        .admin-btn { padding:10px; background:#1a3349; border:1px solid #3a5670; border-radius:12px; color:white; font-size:14px; cursor:pointer; }
+        .senha-input { margin:15px 0; padding:10px; width:100%; background:#0e1a26; border:1px solid #2a4a6a; border-radius:12px; color:white; text-align:center; }
+        #modoDificilToggle:checked + span { background-color: #ff4444 !important; }
+        #modoDificilToggle:checked + span + span { transform: translateX(30px); }
+        #telaSalvarRecorde { display:none; position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); text-align:center; background:rgba(6,15,25,0.95); backdrop-filter:blur(20px); padding:30px 25px; border:1px solid rgba(0,210,255,0.5); border-radius:36px; z-index:35; width:90%; max-width:400px; box-shadow:0 30px 60px #00000080,0 0 30px #00d2ff33; }
+        #adminTrigger { display:inline-block; width:40px; height:40px; opacity:0.3; cursor:pointer; }
     </style>
 </head>
 <body>
 
 <!-- TELA DE INÍCIO -->
 <div id="telaInicio">
-    <h1>INVASÃO ESTELAR</h1>
+    <h1 id="tituloPrincipal">INVASÃO ESTELAR</h1>
     <p>Proteja a galáxia • Power-ups • Placar Online</p>
+    
+    <div style="margin-bottom: 20px; display: flex; align-items: center; justify-content: center;">
+        <div style="display: flex; align-items: center; gap: 8px;">
+            <span style="color: #b0c7db; font-size: 16px;">🔥 MODO DIFÍCIL</span>
+            <label style="position: relative; display: inline-block; width: 50px; height: 26px;">
+                <input type="checkbox" id="modoDificilToggle" style="opacity: 0; width: 0; height: 0;">
+                <span style="position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #2a4a6a; border-radius: 26px; transition: .3s;"></span>
+                <span style="position: absolute; content: ''; height: 20px; width: 20px; left: 3px; bottom: 3px; background-color: white; border-radius: 50%; transition: .3s;"></span>
+            </label>
+        </div>
+    </div>
+    
     <button class="btn-inicio" id="btnJogar">🚀 JOGAR</button>
     <div id="creditosInicio">← deslize / mouse →</div>
 </div>
 
-<!-- PAINEL DE STATUS (REDUZIDO E TEMÁTICO) -->
+<!-- PAINEL DE STATUS -->
 <div id="paineis">
     <div class="info-row"><span class="info-icon">🏆</span><span class="info-label">Recorde</span><span class="info-value" id="recorde">0</span></div>
     <div class="info-row"><span class="info-icon">✦</span><span class="info-label">Pontos</span><span class="info-value" id="pontuacao">0</span></div>
@@ -86,21 +119,40 @@
     </div>
 </div>
 
-<!-- BOTÃO PAUSE -->
+<!-- BOTÕES SUPERIORES -->
 <button id="btnPause" onclick="togglePause()">
     <div class="pause-icon" id="pauseIcon"><span></span><span></span></div>
     <div class="play-icon" id="playIcon" style="display: none;"></div>
 </button>
-<div id="pausaOverlay"><span>PAUSADO</span></div>
+<button id="btnConfig" onclick="abrirMenuConfig()">
+    <div class="gear-icon">
+        <span></span><span></span>
+    </div>
+</button>
+<div id="pausaOverlay">
+    <span>PAUSADO</span>
+    <button class="menu-btn" onclick="voltarAoMenu()">🏠 VOLTAR AO MENU</button>
+</div>
 
-<!-- TELA DE GAME OVER / VITÓRIA -->
+<!-- TELA DE SALVAR RECORDE -->
+<div id="telaSalvarRecorde">
+    <h2 style="color:#FFD966; margin-bottom:15px;">🏆 MARCO ATINGIDO! 🏆</h2>
+    <p id="pontosMarco" style="font-size:22px; margin-bottom:20px;"></p>
+    <p style="color:#b0c7db; margin-bottom:15px;">Deseja salvar sua pontuação no placar?</p>
+    <input type="text" id="nomeJogadorMarco" placeholder="Seu nome" maxlength="15" autocomplete="off">
+    <button class="btn btn-primary" onclick="salvarPlacarMarco()">💾 SALVAR</button>
+    <button class="btn btn-secondary" onclick="fecharTelaMarco()">CONTINUAR SEM SALVAR</button>
+    <div id="loadingPlacarMarco" style="color:#9aaec2; font-size:14px; margin-top:10px;"></div>
+</div>
+
+<!-- TELA DE GAME OVER -->
 <div id="telaMensagem">
     <h1 id="tituloMensagem">Fim de Jogo!</h1>
     <p id="statusPartida"></p>
     <div id="formRecorde">
         <p style="margin-bottom:12px; color:#b0c7db;">Salve sua pontuação no placar online:</p>
         <input type="text" id="nomeJogador" placeholder="Seu nome" maxlength="15" autocomplete="off">
-        <button class="btn btn-warning" id="btnContinuar" onclick="continuarJogo()">✨ CONTINUAR ✨</button>
+        <button class="btn btn-warning" id="btnContinuar" onclick="continuarJogo()" style="display:none;">✨ CONTINUAR ✨</button>
         <button class="btn btn-primary" onclick="salvarPlacar()">💾 SALVAR</button>
         <button class="btn btn-secondary" onclick="reiniciarJogo()">🔄 REINICIAR</button>
         <div id="loadingPlacar"></div>
@@ -114,11 +166,55 @@
     </div>
 </div>
 
+<!-- MENU DE CONFIGURAÇÕES -->
+<div id="menuConfig">
+    <h2>⚙️ Configurações</h2>
+    <div class="config-item">
+        <label>🔊 Volume Efeitos</label>
+        <input type="range" id="volEfeitos" min="0" max="100" value="70">
+    </div>
+    <div class="config-item">
+        <label>☀️ Brilho</label>
+        <input type="range" id="brilhoCanvas" min="0.5" max="1.5" step="0.1" value="1.0">
+    </div>
+    <button class="btn btn-secondary close-btn" onclick="fecharMenuConfig()">Fechar</button>
+    <div style="margin-top: 20px; display: flex; justify-content: center;">
+        <div id="adminTrigger" onmousedown="startAdminTimer()" onmouseup="cancelAdminTimer()" 
+             ontouchstart="startAdminTimer()" ontouchend="cancelAdminTimer()" 
+             style="width:40px; height:40px; opacity:0.3; background:#fff; border-radius:50%; display:flex; align-items:center; justify-content:center;">
+            <span style="font-size:24px;">⚙️</span>
+        </div>
+    </div>
+    <p style="margin-top:5px; font-size:10px; color:#3a5670;">(segure para Admin)</p>
+</div>
+
+<!-- PAINEL DE ADMIN -->
+<div id="painelAdmin">
+    <h2>🛠️ Painel Admin</h2>
+    <div id="adminSenhaPanel">
+        <p>Senha:</p>
+        <input type="password" id="senhaAdmin" class="senha-input" placeholder="****">
+        <button class="btn btn-primary" onclick="verificarSenha()">Entrar</button>
+        <button class="btn btn-secondary" onclick="fecharPainelAdmin()">Cancelar</button>
+    </div>
+    <div id="adminConteudo" style="display:none;">
+        <div class="admin-grid">
+            <button class="admin-btn" onclick="adminInvencivel()">🛡️ Invencível</button>
+            <button class="admin-btn" onclick="adminAddPontos(1000)">⭐ +1000 pts</button>
+            <button class="admin-btn" onclick="adminAddVida()">🪐 +1 Vida</button>
+            <button class="admin-btn" onclick="adminEscudo()">🛡️ Escudo</button>
+            <button class="admin-btn" onclick="adminProximoNivel()">⬆️ Próx. Nível</button>
+            <button class="admin-btn" onclick="adminTeleporteFinal()">🏁 Teleporte Final</button>
+            <button class="admin-btn" onclick="adminLimparInimigos()">💥 Limpar Tela</button>
+        </div>
+        <button class="btn btn-secondary" onclick="fecharPainelAdmin()">Fechar</button>
+    </div>
+</div>
+
 <canvas id="gameCanvas"></canvas>
 
 <script>
     // ================== CONFIGURAÇÃO DO FIREBASE ==================
-    // ⚠️ SUBSTITUA PELO SEU firebaseConfig COPIADO DO CONSOLE!
     const firebaseConfig = {
         apiKey: "AIzaSyDx9M6gkmCMg6HLlbDsUD0gJaSPJuSdeIQ",
         authDomain: "invasao-estelar-placar.firebaseapp.com",
@@ -135,6 +231,40 @@
     (function(){
         "use strict";
 
+        // 🔊 ================== SISTEMA DE SOM ==================
+        let audioCtx;
+        let volumeEfeitos = 0.7;
+
+        function initAudio() {
+            if (!audioCtx) {
+                try {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                } catch(e) { console.warn("Áudio não suportado"); }
+            }
+        }
+
+        function somBeep(freq = 440, duracao = 0.1, volume = 0.2) {
+            if (!audioCtx) return;
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.frequency.value = freq;
+            osc.type = "square";
+            gain.gain.value = volume * volumeEfeitos;
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + duracao);
+        }
+
+        function somTiro() { somBeep(800, 0.05, 0.2); }
+        function somExplosao() { somBeep(120, 0.2, 0.3); }
+        function somDano() { somBeep(200, 0.15, 0.25); }
+        function somPowerup() { somBeep(1000, 0.1, 0.3); }
+        // =======================================================
+
         const canvas = document.getElementById('gameCanvas');
         const ctx = canvas.getContext('2d');
         
@@ -149,7 +279,6 @@
         const telaMensagem = document.getElementById('telaMensagem');
         const tituloMensagem = document.getElementById('tituloMensagem');
         const txtStatusPartida = document.getElementById('statusPartida');
-        const btnContinuar = document.getElementById('btnContinuar');
         const btnPause = document.getElementById('btnPause');
         const pauseIcon = document.getElementById('pauseIcon');
         const playIcon = document.getElementById('playIcon');
@@ -158,19 +287,28 @@
         const btnJogar = document.getElementById('btnJogar');
         const paineis = document.getElementById('paineis');
         const loadingPlacar = document.getElementById('loadingPlacar');
+        const menuConfig = document.getElementById('menuConfig');
+        const painelAdmin = document.getElementById('painelAdmin');
+        const telaSalvarRecorde = document.getElementById('telaSalvarRecorde');
+        const pontosMarco = document.getElementById('pontosMarco');
+        const loadingPlacarMarco = document.getElementById('loadingPlacarMarco');
+        const volEfeitosSlider = document.getElementById('volEfeitos');
+
+        volEfeitosSlider.addEventListener('input', e => volumeEfeitos = e.target.value/100);
 
         let pontuacao = 0, nivel = 1, vidas = 3;
-        let jogoRodando = false, jogoPausado = false, jaVenceu = false;
+        let jogoRodando = false, jogoPausado = false;
         let contadorFrames = 0;
         let escudoAtivo = false, framesEscudo = 0;
         const MAX_FRAMES_ESCUDO = 600;
-        
         let estrelasFundo = [], tiros = [], meteoros = [], powerups = [], particulas = [];
         let velocidadeInimigoBase = 2.5, intervaloTiro = 18, chanceSpawnInimigo = 0.02;
         let jogador = { x: 0, y: 0, largura: 44, altura: 48 };
         let recordeGlobal = 0;
+        let modoDificil = false;
+        let invencivel = false;
+        let proximoMarco = 1500;
 
-        // Firebase funções
         async function carregarRecordeGlobal() {
             try {
                 const snapshot = await db.collection("placar").orderBy("pontos", "desc").limit(1).get();
@@ -220,7 +358,10 @@
             atualizar(){ this.x+=this.vx; this.y+=this.vy; this.vy+=0.15; this.vida-=this.decay; this.tamanho*=0.97; }
             desenhar(){ ctx.globalAlpha=this.vida*0.9; ctx.fillStyle=this.cor; ctx.shadowColor=this.cor; ctx.shadowBlur=12; ctx.beginPath(); ctx.arc(this.x,this.y,this.tamanho,0,Math.PI*2); ctx.fill(); ctx.shadowBlur=0; ctx.globalAlpha=1; }
         }
-        function criarExplosao(x,y,cor){ for(let i=0;i<18;i++) particulas.push(new Particula(x,y,cor)); }
+        function criarExplosao(x,y,cor){ 
+            somExplosao(); // 🔊
+            for(let i=0;i<18;i++) particulas.push(new Particula(x,y,cor)); 
+        }
 
         function desenharNave(x,y,w,h){
             ctx.shadowColor='#00d2ff'; ctx.shadowBlur=20;
@@ -275,7 +416,10 @@
             ctx.shadowBlur=0;
         }
 
-        function atirar(){ tiros.push({ x:jogador.x+jogador.largura/2-3, y:jogador.y, largura:6, altura:18, velocidade:12, cor:escudoAtivo?'#00d2ff':'#ffd700' }); }
+        function atirar(){ 
+            somTiro(); // 🔊
+            tiros.push({ x:jogador.x+jogador.largura/2-3, y:jogador.y, largura:6, altura:18, velocidade:12, cor:escudoAtivo?'#00d2ff':'#ffd700' }); 
+        }
         function detectarColisao(a,b){ return a.x<b.x+b.largura && a.x+a.largura>b.x && a.y<b.y+b.altura && a.y+a.altura>b.y; }
 
         function atualizarVidasUI(){
@@ -289,8 +433,38 @@
             pontuacao+=qtd; painelPontos.innerText=pontuacao;
             let novoNivel=Math.floor(pontuacao/100)+1;
             if(novoNivel>nivel){ nivel=novoNivel; painelNivel.innerText=nivel; velocidadeInimigoBase+=0.35; intervaloTiro=Math.max(6,intervaloTiro-1); chanceSpawnInimigo+=0.007; criarExplosao(canvas.width/2,canvas.height/2,'#44ffaa'); }
-            if(pontuacao>=1500 && !jaVenceu && jogoRodando){ jaVenceu=true; mostrarVitoria(); }
+            if(pontuacao >= proximoMarco) {
+                velocidadeInimigoBase = 2.5 + (Math.floor(pontuacao/1500) * 0.5);
+                intervaloTiro = Math.max(8, 18 - Math.floor(pontuacao/1500));
+                chanceSpawnInimigo = 0.02 + (Math.floor(pontuacao/1500) * 0.005);
+                mostrarTelaMarco();
+                proximoMarco += 1500;
+            }
         }
+
+        function mostrarTelaMarco() {
+            if (!jogoRodando) return;
+            jogoPausado = true;
+            pontosMarco.innerText = `Você atingiu ${pontuacao} pontos!`;
+            telaSalvarRecorde.style.display = 'block';
+        }
+
+        window.fecharTelaMarco = function() {
+            telaSalvarRecorde.style.display = 'none';
+            jogoPausado = false;
+            gameLoop();
+        };
+
+        window.salvarPlacarMarco = async function() {
+            let nome = document.getElementById('nomeJogadorMarco').value.trim() || 'Piloto X';
+            loadingPlacarMarco.innerText = "Salvando...";
+            await salvarPontuacaoFirebase(nome, pontuacao);
+            loadingPlacarMarco.innerText = "✅ Salvo!";
+            setTimeout(() => {
+                fecharTelaMarco();
+                loadingPlacarMarco.innerText = '';
+            }, 1000);
+        };
 
         function togglePause(){
             if(!jogoRodando) return;
@@ -301,24 +475,32 @@
             if(!jogoPausado) gameLoop();
         }
 
-        function mostrarVitoria(){
-            jogoRodando=jogoPausado=false;
-            telaMensagem.style.display='block'; tituloMensagem.innerText='🏆 VITÓRIA! 🏆';
-            txtStatusPartida.innerHTML=`Pontuação: <strong style="font-size:28px;color:#FFD966">${pontuacao}</strong>`;
-            btnContinuar.style.display='block';
-            document.getElementById('formRecorde').style.display='block';
-            document.getElementById('areaPlacar').style.display='none';
+        function voltarAoMenu() {
+            jogoRodando = false;
+            jogoPausado = false;
+            pausaOverlay.style.display = 'none';
+            telaMensagem.style.display = 'none';
+            telaSalvarRecorde.style.display = 'none';
+            menuConfig.style.display = 'none';
+            paineis.classList.remove('visible');
+            btnPause.classList.remove('visible');
+            telaInicio.style.display = 'flex';
+            telaInicio.style.opacity = '1';
+            pauseIcon.style.display = 'flex';
+            playIcon.style.display = 'none';
+            ctx.clearRect(0,0,canvas.width,canvas.height);
         }
-        function finalizarPartida(derrota=true){
+        window.voltarAoMenu = voltarAoMenu;
+
+        function finalizarPartida(){
             jogoRodando=jogoPausado=false;
-            telaMensagem.style.display='block'; tituloMensagem.innerText=derrota?'💀 DERROTA 💀':'🏆 VITÓRIA';
+            telaMensagem.style.display='block'; 
+            tituloMensagem.innerText='💀 DERROTA 💀';
             txtStatusPartida.innerHTML=`Pontuação final: <strong style="color:#00d2ff;font-size:28px">${pontuacao}</strong>`;
-            btnContinuar.style.display=derrota?'none':'block';
             document.getElementById('formRecorde').style.display='block';
             document.getElementById('areaPlacar').style.display='none';
             document.getElementById('nomeJogador').value='';
         }
-        window.continuarJogo=function(){ if(jaVenceu){ telaMensagem.style.display='none'; jogoRodando=true; jogoPausado=false; pauseIcon.style.display='flex'; playIcon.style.display='none'; pausaOverlay.style.display='none'; gameLoop(); } };
         window.salvarPlacar=async function(){
             let nome=document.getElementById('nomeJogador').value.trim()||'Piloto X';
             await salvarPontuacaoFirebase(nome,pontuacao);
@@ -330,15 +512,19 @@
             loadingPlacar.innerText='';
         };
         function resetGameState(){
-            pontuacao=0; nivel=1; vidas=3; jaVenceu=false; jogoRodando=true; jogoPausado=false;
+            pontuacao=0; nivel=1; jogoRodando=true; jogoPausado=false;
             tiros=[]; meteoros=[]; powerups=[]; particulas=[]; contadorFrames=0; escudoAtivo=false; framesEscudo=0; statusEscudo.style.display='none';
-            chanceSpawnInimigo=0.02; velocidadeInimigoBase=2.5; intervaloTiro=18;
+            if (modoDificil) { velocidadeInimigoBase = 4.5; intervaloTiro = 10; chanceSpawnInimigo = 0.035; vidas = 2; }
+            else { velocidadeInimigoBase = 2.5; intervaloTiro = 18; chanceSpawnInimigo = 0.02; vidas = 3; }
+            proximoMarco = 1500;
             painelPontos.innerText='0'; painelNivel.innerText='1'; atualizarVidasUI();
             telaMensagem.style.display='none'; pauseIcon.style.display='flex'; playIcon.style.display='none'; pausaOverlay.style.display='none';
             jogador.x=canvas.width/2-22;
         }
         window.reiniciarJogo=function(){ resetGameState(); gameLoop(); };
 
+        function gameLoop(){ if(!jogoRodando||jogoPausado) return; desenharCena(); requestAnimationFrame(gameLoop); }
+        
         function desenharCena(){
             ctx.clearRect(0,0,canvas.width,canvas.height);
             const bg=ctx.createLinearGradient(0,0,0,canvas.height); bg.addColorStop(0,'#0a0a1a'); bg.addColorStop(1,'#1a1a3a'); ctx.fillStyle=bg; ctx.fillRect(0,0,canvas.width,canvas.height);
@@ -346,17 +532,66 @@
             if(escudoAtivo){ ctx.save(); ctx.translate(jogador.x+jogador.largura/2,jogador.y+jogador.altura/2); ctx.rotate(contadorFrames*0.02); ctx.strokeStyle='#00d2ff'; ctx.lineWidth=3; ctx.shadowColor='#00d2ff'; ctx.shadowBlur=30; ctx.beginPath(); for(let i=0;i<6;i++){ let a=i*1.0472; let x=Math.cos(a)*40,y=Math.sin(a)*40; i?ctx.lineTo(x,y):ctx.moveTo(x,y); } ctx.closePath(); ctx.stroke(); ctx.beginPath(); ctx.arc(0,0,35,0,Math.PI*2); ctx.fillStyle='rgba(0,210,255,0.1)'; ctx.fill(); ctx.strokeStyle='rgba(0,210,255,0.5)'; ctx.stroke(); ctx.restore(); }
             desenharNave(jogador.x,jogador.y,jogador.largura,jogador.altura);
             for(let i=tiros.length-1;i>=0;i--){ let t=tiros[i]; t.y-=t.velocidade; ctx.shadowColor=t.cor; ctx.shadowBlur=15; const g=ctx.createLinearGradient(t.x,t.y,t.x+t.largura,t.y+t.altura); g.addColorStop(0,t.cor); g.addColorStop(1,'#fff'); ctx.fillStyle=g; ctx.fillRect(t.x,t.y,t.largura,t.altura); if(t.y<0) tiros.splice(i,1); } ctx.shadowBlur=0;
-            for(let i=powerups.length-1;i>=0;i--){ let p=powerups[i]; p.y+=p.velocidadeY; if(detectarColisao(jogador,p)){ if(p.tipo==='vida'){ vidas=Math.min(vidas+1,5); criarExplosao(p.x+p.largura/2,p.y+p.altura/2,'#c084fc'); } else if(p.tipo==='escudo'){ escudoAtivo=true; framesEscudo=MAX_FRAMES_ESCUDO; statusEscudo.style.display='block'; criarExplosao(p.x+p.largura/2,p.y+p.altura/2,'#3ad1ff'); } else if(p.tipo==='estrela'){ adicionarPontos(75); criarExplosao(p.x+p.largura/2,p.y+p.altura/2,'#FFD700'); } powerups.splice(i,1); atualizarVidasUI(); continue; } if(p.y>canvas.height){ powerups.splice(i,1); } } desenharPowerups();
-            for(let i=meteoros.length-1;i>=0;i--){ let m=meteoros[i]; m.y+=m.velocidadeY; m.x+=m.velocidadeX; m.rotacao+=m.velocidadeRotacao; if(detectarColisao(jogador,m)){ criarExplosao(m.x+m.largura/2,m.y+m.altura/2,'#ff4444'); meteoros.splice(i,1); if(!escudoAtivo){ vidas--; atualizarVidasUI(); if(vidas<=0){ finalizarPartida(true); return; } } continue; } if(m.y>canvas.height){ meteoros.splice(i,1); } } desenharMeteoros();
+            for(let i=powerups.length-1;i>=0;i--){ let p=powerups[i]; p.y+=p.velocidadeY; if(detectarColisao(jogador,p)){ 
+                somPowerup(); // 🔊
+                if(p.tipo==='vida'){ vidas=Math.min(vidas+1,5); criarExplosao(p.x+p.largura/2,p.y+p.altura/2,'#c084fc'); } 
+                else if(p.tipo==='escudo'){ escudoAtivo=true; framesEscudo=MAX_FRAMES_ESCUDO; statusEscudo.style.display='block'; criarExplosao(p.x+p.largura/2,p.y+p.altura/2,'#3ad1ff'); } 
+                else if(p.tipo==='estrela'){ adicionarPontos(75); criarExplosao(p.x+p.largura/2,p.y+p.altura/2,'#FFD700'); } 
+                powerups.splice(i,1); atualizarVidasUI(); continue; 
+            } if(p.y>canvas.height){ powerups.splice(i,1); } } desenharPowerups();
+            for(let i=meteoros.length-1;i>=0;i--){ let m=meteoros[i]; m.y+=m.velocidadeY; m.x+=m.velocidadeX; m.rotacao+=m.velocidadeRotacao; if(detectarColisao(jogador,m)){ 
+                somDano(); // 🔊
+                criarExplosao(m.x+m.largura/2,m.y+m.altura/2,'#ff4444'); meteoros.splice(i,1); 
+                if(!escudoAtivo && !invencivel){ vidas--; atualizarVidasUI(); if(vidas<=0){ finalizarPartida(); return; } } 
+                continue; 
+            } if(m.y>canvas.height){ meteoros.splice(i,1); } } desenharMeteoros();
             for(let i=particulas.length-1;i>=0;i--){ particulas[i].atualizar(); particulas[i].desenhar(); if(particulas[i].vida<=0) particulas.splice(i,1); }
             for(let i=meteoros.length-1;i>=0;i--){ for(let j=tiros.length-1;j>=0;j--){ if(detectarColisao(meteoros[i],tiros[j])){ criarExplosao(meteoros[i].x+meteoros[i].largura/2,meteoros[i].y+meteoros[i].altura/2,'#ffaa00'); meteoros.splice(i,1); tiros.splice(j,1); adicionarPontos(10); break; } } }
             if(escudoAtivo){ framesEscudo--; let seg=Math.ceil(framesEscudo/60); painelTempoEscudo.innerText=seg+'s'; barraEscudo.style.width=(framesEscudo/MAX_FRAMES_ESCUDO)*100+'%'; if(framesEscudo<=0){ escudoAtivo=false; statusEscudo.style.display='none'; criarExplosao(jogador.x+jogador.largura/2,jogador.y+jogador.altura/2,'#00d2ff'); } }
             contadorFrames++; if(contadorFrames%60===0) adicionarPontos(1); if(contadorFrames%intervaloTiro===0) atirar(); if(Math.random()<chanceSpawnInimigo+nivel*0.003) criarMeteoro(); if(Math.random()<0.006) criarPowerup();
         }
 
-        function gameLoop(){ if(!jogoRodando||jogoPausado) return; desenharCena(); requestAnimationFrame(gameLoop); }
+        window.abrirMenuConfig = function() {
+            if (jogoRodando && !jogoPausado) togglePause();
+            menuConfig.style.display='block';
+        };
+        window.fecharMenuConfig = function() { menuConfig.style.display='none'; };
+        document.getElementById('brilhoCanvas').addEventListener('input', e => canvas.style.setProperty('--brilho', e.target.value));
+        
+        window.abrirPainelAdmin = function() {
+            painelAdmin.style.display='block';
+            document.getElementById('adminSenhaPanel').style.display='block';
+            document.getElementById('adminConteudo').style.display='none';
+            document.getElementById('senhaAdmin').value = '';
+        };
+        window.fecharPainelAdmin = function() { painelAdmin.style.display='none'; };
+        window.verificarSenha = function() {
+            if(document.getElementById('senhaAdmin').value === 'estelar2024') {
+                document.getElementById('adminSenhaPanel').style.display='none';
+                document.getElementById('adminConteudo').style.display='block';
+            } else alert('Senha incorreta!');
+        };
+        window.adminInvencivel = function() { invencivel = !invencivel; alert('Invencível: ' + (invencivel?'ON':'OFF')); };
+        window.adminAddPontos = function(q) { adicionarPontos(q); };
+        window.adminAddVida = function() { vidas = Math.min(vidas+1,5); atualizarVidasUI(); };
+        window.adminEscudo = function() { escudoAtivo = true; framesEscudo = MAX_FRAMES_ESCUDO; statusEscudo.style.display='block'; };
+        window.adminProximoNivel = function() { pontuacao = (Math.floor(pontuacao/100)+1)*100; adicionarPontos(0); };
+        window.adminTeleporteFinal = function() { pontuacao = 1490; adicionarPontos(10); };
+        window.adminLimparInimigos = function() { meteoros = []; tiros = []; };
+
+        let clickTitulo = 0;
+        document.getElementById('tituloPrincipal').addEventListener('click', () => {
+            clickTitulo++;
+            if(clickTitulo >= 5) {
+                abrirPainelAdmin();
+                clickTitulo = 0;
+            }
+            setTimeout(() => clickTitulo = 0, 800);
+        });
 
         btnJogar.addEventListener('click', ()=>{
+            initAudio(); // 🔊 Inicializa áudio no primeiro clique
+            modoDificil = document.getElementById('modoDificilToggle').checked;
             telaInicio.style.opacity='0';
             setTimeout(()=>{ telaInicio.style.display='none'; paineis.classList.add('visible'); btnPause.classList.add('visible'); },300);
             inicializarJogo(); resetGameState(); gameLoop();
@@ -364,6 +599,16 @@
         window.togglePause = togglePause;
         inicializarJogo();
     })();
+
+    let adminTimer;
+    window.startAdminTimer = function() {
+        adminTimer = setTimeout(() => {
+            window.abrirPainelAdmin();
+        }, 2000);
+    };
+    window.cancelAdminTimer = function() {
+        clearTimeout(adminTimer);
+    };
 </script>
 </body>
 </html>
